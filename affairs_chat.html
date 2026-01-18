@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الشؤون الداخلية   | الشات العام</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        
+        :root { 
+            --ia-blue: #002366; --bright-blue: #00d4ff; --bg-dark: #050a14; 
+            --card-bg: rgba(13, 23, 41, 0.9); --danger: #ff4d4d; --success: #00ffcc; --gold: #c5a059;
+        }
+
+        body { 
+            margin: 0; background: var(--bg-dark); font-family: 'Cairo'; color: white; 
+            height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+        }
+
+        /* هيدر الداشبورد */
+        .dashboard-header {
+            width: 100%; background: rgba(8, 15, 26, 0.95); border-bottom: 1px solid #1a2a44;
+            padding: 15px 40px; display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(10px); box-sizing: border-box;
+        }
+
+        .pinned-area {
+            width: 92%; max-width: 1000px; background: rgba(197, 160, 89, 0.1);
+            border: 1px dashed var(--gold); margin-top: 10px; border-radius: 10px;
+            padding: 10px; display: none; align-items: center; gap: 10px; font-size: 0.85rem;
+        }
+
+        .chat-container {
+            width: 92%; max-width: 1000px; flex: 1; margin: 15px 0;
+            display: flex; flex-direction: column; background: var(--card-bg);
+            border: 1px solid #1a2a44; border-radius: 25px; overflow: hidden;
+        }
+
+        #chat-messages {
+            flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+        }
+
+        .msg-box {
+            max-width: 75%; padding: 12px; border-radius: 15px;
+            background: rgba(0, 35, 102, 0.3); border: 1px solid #1a2a44;
+            position: relative; animation: slideIn 0.2s ease;
+        }
+        
+        .my-msg { align-self: flex-start; border-right: 4px solid var(--bright-blue); }
+
+        .msg-actions {
+            position: absolute; left: 10px; top: 10px; display: flex; gap: 8px;
+            opacity: 0; transition: 0.3s;
+        }
+        .msg-box:hover .msg-actions { opacity: 1; }
+
+        .action-icon { cursor: pointer; font-size: 0.8rem; color: #5c7899; transition: 0.3s; }
+        .action-icon:hover { color: white; }
+        .del-icon:hover { color: var(--danger); }
+        .pin-icon:hover { color: var(--gold); }
+
+        .sender-tag { font-size: 0.7rem; font-weight: 900; color: var(--bright-blue); margin-bottom: 4px; }
+        
+        .chat-input-area {
+            background: #080f1a; padding: 15px; border-top: 1px solid #1a2a44;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .input-row { display: flex; gap: 10px; }
+        input { background: #050a14; border: 1px solid #1a2a44; color: white; padding: 10px; border-radius: 10px; font-family: 'Cairo'; }
+        input:disabled { background: rgba(255, 255, 255, 0.05); color: var(--gold); cursor: not-allowed; }
+
+        .send-btn { background: var(--ia-blue); color: white; border: 1px solid var(--bright-blue); padding: 0 25px; border-radius: 10px; cursor: pointer; font-weight: 900; }
+        
+        .msg-time { font-size: 0.55rem; color: #5c7899; margin-top: 5px; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header class="dashboard-header">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png" style="width:50px;">
+            <div>
+                <div style="font-weight:900; color:white; font-size:1.1rem; letter-spacing:1px;">INTERNAL AFFAIRS</div>
+                <div style="color:var(--bright-blue); font-size:0.7rem; font-weight:bold;">COMMUNICATIONS CENTER</div>
+            </div>
+        </div>
+        <button onclick="history.back()" style="background:none; border:1px solid #1a2a44; color:white; padding:8px 20px; border-radius:10px; cursor:pointer; font-family:inherit;">العودة للداشبورد <i class="fas fa-sign-out-alt"></i></button>
+    </header>
+
+    <div id="pinned-msg-bar" class="pinned-area">
+        <i class="fas fa-thumbtack" style="color:var(--gold)"></i>
+        <span id="pinned-text" style="flex:1">لا توجد رسائل مثبتة حالياً</span>
+    </div>
+
+    <div class="chat-container">
+        <div id="chat-messages"></div>
+
+        <div class="chat-input-area">
+            <div class="input-row">
+                <input type="text" id="chat_name" disabled style="max-width: 150px;">
+                <input type="text" id="chat_serial" disabled style="max-width: 120px;">
+                <input type="text" id="chat_attach" placeholder="رابط صورة أو مقطع 🔗" style="flex: 2;">
+            </div>
+            <div class="input-row">
+                <input type="text" id="chat_msg" placeholder="اكتب رسالتك هنا..." style="flex: 1;" onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()">إرسال <i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db, ref, set, onValue, push, serverTimestamp, remove, update } from './app.js';
+
+        const userData = JSON.parse(localStorage.getItem('ia_user')) || {};
+        const myID = userData.id;
+
+        window.onload = () => {
+            if (!myID) { window.location.href = 'index.html'; return; }
+            document.getElementById('chat_name').value = userData.name;
+            document.getElementById('chat_serial').value = myID;
+        };
+
+        // إرسال الرسالة
+        window.sendMessage = async () => {
+            const msg = document.getElementById('chat_msg').value;
+            const attach = document.getElementById('chat_attach').value;
+            if(!msg && !attach) return;
+
+            await set(push(ref(db, 'ia/chat')), {
+                name: userData.name, serial: myID, message: msg, attachment: attach,
+                timestamp: serverTimestamp(),
+                timeString: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+            });
+            document.getElementById('chat_msg').value = "";
+            document.getElementById('chat_attach').value = "";
+        };
+
+        // جلب الرسائل
+        onValue(ref(db, 'ia/chat'), (snap) => {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = "";
+            snap.forEach(child => {
+                const data = child.val();
+                const isMine = data.serial === myID;
+                const div = document.createElement('div');
+                div.className = `msg-box ${isMine ? 'my-msg' : ''}`;
+                div.innerHTML = `
+                    <div class="msg-actions">
+                        <i class="fas fa-thumbtack pin-icon action-icon" onclick="pinMessage('${data.message || 'مرفق'}')"></i>
+                        ${isMine ? `<i class="fas fa-trash del-icon action-icon" onclick="deleteMessage('${child.key}')"></i>` : ''}
+                    </div>
+                    <div class="sender-tag">${data.name} [${data.serial}]</div>
+                    <div>${data.message}</div>
+                    ${data.attachment ? `<a href="${data.attachment}" target="_blank" style="color:var(--bright-blue); font-size:0.8rem; display:block; margin-top:5px;">عرض المرفق 🔗</a>` : ''}
+                    <div class="msg-time">${data.timeString || ''}</div>
+                `;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        });
+
+        // ميزة الحذف
+        window.deleteMessage = (key) => {
+            Swal.fire({
+                title: 'حذف الرسالة؟',
+                text: "لا يمكنك التراجع عن هذا",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff4d4d',
+                confirmButtonText: 'حذف',
+                cancelButtonText: 'إلغاء',
+                background: '#080f1a', color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) remove(ref(db, `ia/chat/${key}`));
+            });
+        };
+
+        // ميزة التثبيت (محلياً أو لقاعدة البيانات)
+        window.pinMessage = (text) => {
+            update(ref(db, 'ia/pinned'), { text: text });
+            Swal.fire({ toast: true, position: 'top-end', title: 'تم تثبيت الرسالة', icon: 'success', showConfirmButton: false, timer: 2000 });
+        };
+
+        // مراقبة الرسالة المثبتة
+        onValue(ref(db, 'ia/pinned'), (snap) => {
+            const bar = document.getElementById('pinned-msg-bar');
+            if(snap.exists()){
+                bar.style.display = 'flex';
+                document.getElementById('pinned-text').innerText = snap.val().text;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* أزرار التحكم في الفيديو */
+.video-controls {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    gap: 15px;
+    z-index: 10002;
+}
+
+.control-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    transition: 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.control-btn:hover {
+    background: var(--admin-blue, #0047ab);
+    transform: scale(1.1);
+}
+
+/* الزر المخفي للتخطي */
+#secret-bypass {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    width: 30px;
+    height: 30px;
+    opacity: 0; /* مخفي تماماً */
+    cursor: default;
+    z-index: 10003;
+}
+
+/* حالة القفل والخلفية الخافتة */
+body.locked { overflow: hidden; }
+.main-content-wrapper {
+    transition: filter 1s ease;
+}
+body.locked .main-content-wrapper {
+    filter: blur(15px) brightness(0.5); /* خافت وباين لكن لا يمكن التفاعل معه */
+    pointer-events: none; /* يمنع الضغط على أي شيء خلف الستارة */
+    user-select: none;
+}

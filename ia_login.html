@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل دخول المنسوبين | الشؤون الداخلية</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        body {
+            margin: 0; padding: 0; background-color: #050a14;
+            background-image: radial-gradient(circle, #101a2d 1.5px, transparent 1.5px);
+            background-size: 35px 35px;
+            font-family: 'Cairo', sans-serif; color: #fff;
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        .login-card {
+            width: 450px; background: rgba(8, 15, 26, 0.98);
+            border: 1px solid #1a2a44; border-radius: 20px;
+            padding: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            backdrop-filter: blur(20px); text-align: center;
+        }
+
+        .logo-small { 
+            width: 240px; margin-bottom: 20px; 
+            filter: drop-shadow(0 0 15px rgba(0, 71, 171, 0.2));
+        }
+
+        h2 { font-weight: 900; margin-bottom: 5px; font-size: 1.5rem; color: #f0f0f0; }
+        .sub-label { color: #5c7899; font-size: 0.8rem; margin-bottom: 30px; display: block; }
+
+        .input-group { margin-bottom: 20px; text-align: right; }
+        label { display: block; font-size: 0.75rem; color: #8fa3ad; margin-bottom: 8px; margin-right: 5px; }
+
+        .field {
+            width: 100%; padding: 15px; background: #02050a; border: 1px solid #1a2a44;
+            color: #fff; border-radius: 10px; text-align: center;
+            font-family: inherit; font-size: 1rem; box-sizing: border-box;
+            transition: 0.3s;
+        }
+        .field:focus { border-color: #0047ab; outline: none; background: #050a14; box-shadow: 0 0 10px rgba(0, 71, 171, 0.2); }
+
+        .btn-enter {
+            width: 100%; padding: 15px; background: #0047ab; color: #fff;
+            border: none; border-radius: 10px; font-weight: 900;
+            font-size: 1rem; cursor: pointer; transition: 0.3s;
+            margin-top: 10px; font-family: inherit;
+        }
+        .btn-enter:hover { background: #0056d2; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0, 71, 171, 0.4); }
+
+        .back-link {
+            display: inline-block; margin-top: 25px; color: #5c7899;
+            text-decoration: none; font-size: 0.8rem; transition: 0.3s;
+        }
+        .back-link:hover { color: #fff; }
+
+        .swal-custom-popup {
+            background: #080f1a !important;
+            border: 1px solid #1a2a44 !important;
+            border-radius: 15px !important;
+            color: #fff !important;
+            font-family: 'Cairo', sans-serif !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png" class="logo-small" alt="IA-LSPD-LOGO">
+        
+        <h2>تسجيل دخول المنسوبين</h2>
+        <span class="sub-label">بوابة التحقق الأمني المركزية</span>
+
+        <div class="input-group">
+            <label>اسم المستخدم (الرقم العسكري)</label>
+            <input type="text" id="staffID" class="field" placeholder="ادخل اسم المستخدم الخاص بك">
+        </div>
+
+        <div class="input-group">
+            <label>كلمة المرور</label>
+            <input type="password" id="staffPass" class="field" placeholder="••••••••">
+        </div>
+
+        <button class="btn-enter" onclick="staffLogin()">التحقق والدخول</button>
+
+        <a href="index.html" class="back-link">العودة للرئيسية</a>
+    </div>
+
+    <script type="module">
+        // تم إضافة set هنا للتحديث
+        import { db, ref, get, child, set } from './app.js';
+
+        window.staffLogin = async () => {
+            const id = document.getElementById('staffID').value.trim();
+            const pass = document.getElementById('staffPass').value.trim();
+
+            if (!id || !pass) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'تنبيه',
+                    text: 'يرجى إدخال اسم المستخدم وكلمة المرور للمتابعة.',
+                    customClass: { popup: 'swal-custom-popup' },
+                    confirmButtonColor: '#0047ab',
+                    confirmButtonText: 'حسناً'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'جاري التحقق...',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); },
+                customClass: { popup: 'swal-custom-popup' }
+            });
+
+            try {
+                const snapshot = await get(child(ref(db), `users/${id}`));
+                
+                if (snapshot.exists()) {
+                    const userData = snapshot.val();
+                    
+                    if (userData.password === pass) {
+                        // --- التحديث الجديد: جعل الحالة متصل الآن ---
+                        await set(ref(db, `users/${id}/status`), "online");
+                        
+                        localStorage.setItem('ia_user', JSON.stringify({ id: id, name: userData.name }));
+                        
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'تم التحقق بنجاح',
+                            text: `مرحباً بك ${userData.name}`,
+                            timer: 1500,
+                            showConfirmButton: false,
+                            customClass: { popup: 'swal-custom-popup' }
+                        }).then(() => {
+                            window.location.href = "welcome.html"; 
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'خطأ في الدخول',
+                            text: 'كلمة المرور المدخلة غير صحيحة، يرجى المحاولة مرة أخرى.',
+                            customClass: { popup: 'swal-custom-popup' },
+                            confirmButtonColor: '#ff4444'
+                        });
+                    }
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'عذراً',
+                        text: 'اسم المستخدم غير مسجل في النظام.',
+                        customClass: { popup: 'swal-custom-popup' },
+                        confirmButtonColor: '#ff4444'
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'فشل الاتصال',
+                    text: 'حدثت مشكلة أثناء محاولة الاتصال بقاعدة البيانات.',
+                    customClass: { popup: 'swal-custom-popup' }
+                });
+            }
+        };
+    </script>
+</body>
+</html>

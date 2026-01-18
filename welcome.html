@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>مرحباً بك | الشؤون الداخلية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --ia-blue: #002366; /* أزرق ملكي داكن */
+            --bright-blue: #00d4ff; /* أزرق سماوي مضيء */
+            --bg-dark: #050a14;
+        }
+
+        body {
+            margin: 0; background-color: var(--bg-dark);
+            background-image: radial-gradient(circle, #101a2d 1.5px, transparent 1.5px);
+            background-size: 35px 35px;
+            font-family: 'Cairo', sans-serif; color: #fff;
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        .welcome-card {
+            text-align: center; background: rgba(8, 15, 26, 0.95);
+            padding: 50px; border-radius: 20px; border: 1px solid #1a2a44;
+            backdrop-filter: blur(15px); 
+            box-shadow: 0 0 50px rgba(0, 35, 102, 0.4);
+            max-width: 500px; width: 90%;
+            animation: fadeIn 1.2s ease-out;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .badge-icon {
+            width: 80px; height: 80px; 
+            background: var(--ia-blue); 
+            border: 3px solid var(--bright-blue);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 25px; color: #fff; font-size: 2.2rem; 
+            font-weight: 900;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        h1 { font-weight: 900; font-size: 2rem; margin: 10px 0; color: #f0f0f0; }
+        
+        .personal-msg {
+            color: var(--bright-blue); font-size: 1.1rem; margin-bottom: 35px;
+            min-height: 1.5em; font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .btn-continue {
+            background: transparent; color: #fff; padding: 15px 50px;
+            border-radius: 8px; text-decoration: none; font-weight: 900;
+            display: inline-block; transition: 0.4s; 
+            border: 2px solid var(--ia-blue); 
+            cursor: pointer; font-family: inherit; font-size: 1.1rem;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        .btn-continue:hover {
+            background: var(--ia-blue);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 35, 102, 0.6);
+            border-color: var(--bright-blue);
+        }
+
+        .id-tag { 
+            color: #5c7899; font-size: 0.85rem; margin-top: 25px; 
+            display: block; font-weight: bold; letter-spacing: 1px;
+        }
+
+        /* لمسة جمالية خلف الكارت باللون الأزرق */
+        .welcome-card::before {
+            content: ""; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, var(--ia-blue), transparent, var(--ia-blue));
+            border-radius: 22px; z-index: -1; opacity: 0.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="welcome-card">
+        <div class="badge-icon">✓</div>
+        <h1 id="user-name">جاري التحميل..</h1>
+        <p class="personal-msg" id="user-msg">يرجى الانتظار...</p>
+        
+        <button class="btn-continue" onclick="startWork()">متابعة العمل</button>
+        
+        <span class="id-tag" id="user-id">ID: 000</span>
+    </div>
+
+    <script type="module">
+        import { db, ref, get, child } from './app.js';
+
+        const savedUser = JSON.parse(localStorage.getItem('ia_user'));
+
+        if (!savedUser) {
+            window.location.href = "index.html"; 
+        } else {
+            document.getElementById('user-name').innerText = `مرحباً، ${savedUser.name}`;
+            document.getElementById('user-id').innerText = `شارة رقم: # ${savedUser.id}`;
+
+            async function getPersonalMsg() {
+                try {
+                    const snapshot = await get(child(ref(db), `users/${savedUser.id}`));
+                    if (snapshot.exists()) {
+                        const data = snapshot.val();
+                        document.getElementById('user-msg').innerText = data.msg || "نتمنى لك نوبة عمل آمنة وموفقة.";
+                    }
+                } catch (e) {
+                    document.getElementById('user-msg').innerText = "نتمنى لك نوبة عمل آمنة وموفقة.";
+                }
+            }
+            getPersonalMsg();
+        }
+
+        window.startWork = () => {
+            window.location.href = "dashboard.html";
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الشؤون الداخلية | نظام إدارة الإجازات</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        :root { --ia-blue: #002366; --bright-blue: #00d4ff; --bg-dark: #050a14; --card-bg: rgba(13, 23, 41, 0.9); --danger: #ff4d4d; --success: #00ffcc; --gold: #c5a059; }
+        body { margin: 0; background: var(--bg-dark); font-family: 'Cairo'; color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+        .header-capsule { margin-top: 25px; width: 92%; max-width: 1200px; height: 70px; background: rgba(8, 15, 26, 0.98); border: 1px solid #1a2a44; border-radius: 50px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 25px; backdrop-filter: blur(15px); }
+        .container { width: 92%; max-width: 1200px; margin-top: 30px; display: grid; grid-template-columns: 350px 1fr; gap: 20px; padding-bottom: 40px; }
+        .profile-card, .main-card, .admin-section { background: var(--card-bg); border: 1px solid #1a2a44; border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: 1px solid #1a2a44; background: #080f1a; color: white; font-family: 'Cairo'; }
+        .btn { border: none; padding: 12px; border-radius: 10px; font-weight: 900; cursor: pointer; transition: 0.3s; font-family: 'Cairo'; width: 100%; margin-top: 10px; }
+        .btn-send { background: var(--bright-blue); color: #000; }
+        .btn-admin { background: none; border: 1px dashed #334; color: #5c7899; margin-top: 20px; font-size: 0.8rem; }
+        .status-badge { padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: bold; background: rgba(255,255,255,0.05); }
+        .admin-req-item { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; margin-bottom: 10px; border-right: 4px solid var(--bright-blue); }
+        .active-vac-item { border-right-color: var(--gold); background: rgba(197, 160, 89, 0.05); }
+        h2, h3 { margin-top: 0; color: var(--bright-blue); }
+    </style>
+</head>
+<body>
+
+    <header class="header-capsule">
+        <div style="display:flex; align-items:center; gap:10px;"><img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png" style="width:45px;"><span style="font-weight:900; color:var(--bright-blue)">IA VACATION</span></div>
+        <div><h1 style="font-size:1.2rem; margin:0;">نظام الإجازات</h1></div>
+        <div style="text-align:left"><button onclick="history.back()" style="background:none; border:none; color:white; cursor:pointer;"><i class="fas fa-arrow-left"></i></button></div>
+    </header>
+
+    <div class="container">
+        <div class="side-bar">
+            <div class="profile-card" style="text-align:center;">
+                <div style="width:70px; height:70px; background:var(--ia-blue); border-radius:50%; margin:0 auto 15px; display:flex; align-items:center; justify-content:center; border:2px solid var(--bright-blue);"><i class="fas fa-user-shield" style="font-size:1.5rem; color:var(--bright-blue)"></i></div>
+                <h3 id="display-name" style="margin:5px 0;">...</h3>
+                <p id="display-id" style="color:#5c7899; font-size:0.8rem; margin:0;"></p>
+                <div id="status-box" style="margin-top:15px;"><span class="status-badge">جاري الفحص..</span></div>
+                <button class="btn btn-admin" onclick="showAdminAuth()"><i class="fas fa-lock-open"></i>طلبات الاجازه</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="req-form" class="main-card">
+                <h2>تقديم طلب إجازة</h2>
+                <label>مدة الإجازة (أيام):</label>
+                <select id="v_days">
+                    <option value="1">يوم واحد</option>
+                    <option value="2">يومان</option>
+                    <option value="3">3 أيام</option>
+                    <option value="5">5 أيام</option>
+                    <option value="7">أسبوع</option>
+                </select>
+                <label>سبب الإجازة:</label>
+                <input id="v_reason" type="text" placeholder="مثلاً: ظروف خاصة / سفر / عمل">
+                <button class="btn btn-send" onclick="submitRequest()">إرسال الطلب</button>
+            </div>
+
+            <div id="admin-panel" style="display:none;">
+                <div class="admin-section">
+                    <h3 style="color:var(--bright-blue)"><i class="fas fa-envelope-open-text"></i> طلبات بانتظار الموافقة</h3>
+                    <div id="pending-list"></div>
+                </div>
+
+                <div class="admin-section" style="border-color: var(--gold);">
+                    <h3 style="color:var(--gold)"><i class="fas fa-plane-departure"></i> الموظفون اللذين في الإجازة حالياً</h3>
+                    <div id="active-vacations-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db, ref, set, onValue, remove, update } from './app.js';
+        
+        const user = JSON.parse(localStorage.getItem('ia_user'));
+        if(!user) { window.location.href = "index.html"; }
+        document.getElementById('display-name').innerText = user.name;
+        document.getElementById('display-id').innerText = "ID: " + user.id;
+
+        // مراجع البيانات
+        const vacRef = ref(db, `ia/vacations/${user.id}`);
+        const allVacRef = ref(db, `ia/vacations`);
+
+        // تحديث حالة المستخدم في واجهته
+        onValue(vacRef, (snap) => {
+            const data = snap.val();
+            const statusBox = document.getElementById('status-box');
+            if(data) {
+                if(data.status === 'pending') statusBox.innerHTML = '<span class="status-badge" style="color:orange;">قيد المراجعة...</span>';
+                else statusBox.innerHTML = '<span class="status-badge" style="color:var(--success);">في إجازة حالياً</span>';
+            } else {
+                statusBox.innerHTML = '<span class="status-badge">على رأس العمل</span>';
+            }
+        });
+
+        // إرسال طلب
+        window.submitRequest = async () => {
+            const days = document.getElementById('v_days').value;
+            const reason = document.getElementById('v_reason').value;
+            if(!reason) return Swal.fire('خطأ', 'اكتب سبب الإجازة', 'error');
+            await set(vacRef, { name: user.name, days, reason, status: 'pending' });
+            Swal.fire('تم', 'أرسل الطلب بنجاح', 'success');
+        };
+
+        // لوحة التحكم (عرض الطلبات والمجازين)
+        onValue(allVacRef, (snap) => {
+            const pendingList = document.getElementById('pending-list');
+            const activeList = document.getElementById('active-vacations-list');
+            pendingList.innerHTML = ""; activeList.innerHTML = "";
+            
+            let hasPending = false; let hasActive = false;
+
+            snap.forEach(child => {
+                const req = child.val();
+                const reqId = child.key;
+
+                if(req.status === 'pending') {
+                    hasPending = true;
+                    pendingList.innerHTML += `
+                        <div class="admin-req-item">
+                            <b>${req.name}</b> <small>(ID: ${reqId})</small><br>
+                            المدة: ${req.days} يوم | السبب: ${req.reason}
+                            <div style="display:flex; gap:10px; margin-top:10px;">
+                                <button class="btn" style="background:var(--success); color:#000;" onclick="adminAction('${reqId}', 'approve')">قبول</button>
+                                <button class="btn" style="background:var(--danger); color:#fff;" onclick="adminAction('${reqId}', 'reject')">رفض</button>
+                            </div>
+                        </div>`;
+                } else if(req.status === 'approved') {
+                    hasActive = true;
+                    activeList.innerHTML += `
+                        <div class="admin-req-item active-vac-item">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div><b>${req.name}</b><br><small>المدة: ${req.days} يوم</small></div>
+                                <button class="btn" style="width:auto; background:var(--danger); padding:5px 15px;" onclick="adminAction('${reqId}', 'cancel')">قطع الإجازة</button>
+                            </div>
+                        </div>`;
+                }
+            });
+
+            if(!hasPending) pendingList.innerHTML = "<p style='color:#555; text-align:center;'>لا توجد طلبات جديدة</p>";
+            if(!hasActive) activeList.innerHTML = "<p style='color:#555; text-align:center;'>لا يوجد أحد في إجازة</p>";
+        });
+
+        // إجراءات المسؤول
+        window.adminAction = async (targetId, action) => {
+            if(action === 'approve') {
+                await update(ref(db, `ia/vacations/${targetId}`), { status: 'approved' });
+                // هنا سيقوم المسؤول يدوياً بتعديل الهيكل إذا أراد، أو تتركها هكذا
+            } else {
+                await remove(ref(db, `ia/vacations/${targetId}`));
+            }
+            Swal.fire('تم', 'تم تحديث البيانات', 'success');
+        };
+
+        // الدخول للوحة الإدارة
+        window.showAdminAuth = async () => {
+            const { value: pass } = await Swal.fire({ title: 'رمز الوصول الخاص', input: 'password', background: '#080f1a', color: '#fff' });
+            if(pass === 'AT2030') {
+                document.getElementById('admin-panel').style.display = 'block';
+                document.getElementById('req-form').style.display = 'none';
+                Swal.fire('مرحباً ', 'تم فتح لوحة التحكم', 'success');
+            } else if (pass !== undefined) {
+                Swal.fire('خطأ', 'الرمز غير صحيح', 'error');
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عن الشؤون الداخلية | About IA</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --ia-blue: #002366;
+            --bright-blue: #00d4ff;
+            --dark-bg: #050a14;
+        }
+
+        body {
+            margin: 0; padding: 0; background-color: var(--dark-bg);
+            background-image: radial-gradient(circle, #101a2d 1.5px, transparent 1.5px);
+            background-size: 35px 35px;
+            font-family: 'Cairo', sans-serif; color: #fff;
+            display: flex; align-items: center; justify-content: center; min-height: 100vh;
+        }
+
+        .about-container {
+            max-width: 900px; width: 90% ; padding: 60px 40px;
+            background: rgba(8, 15, 26, 0.95);
+            border: 1px solid rgba(0, 212, 255, 0.1); border-radius: 30px;
+            border-top: 4px solid var(--ia-blue);
+            backdrop-filter: blur(20px); box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            position: relative; overflow: hidden;
+        }
+
+        /* لمسة جمالية خلفية باللون الأزرق */
+        .about-container::before {
+            content: "IA"; position: absolute; top: -50px; left: -20px;
+            font-size: 15rem; font-weight: 900; color: rgba(0, 212, 255, 0.02);
+            pointer-events: none;
+        }
+
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 { 
+            font-weight: 900; font-size: 2.5rem; margin: 0; 
+            background: linear-gradient(45deg, #fff, #5c7899); 
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .divider {  
+            width: 80px; height: 4px; background: var(--ia-blue); 
+            margin: 15px auto; border-radius: 2px; box-shadow: 0 0 10px var(--bright-blue);
+        }
+
+        .content-section { line-height: 2; font-size: 1.15rem; text-align: justify; }
+
+        .highlight-card {
+            background: rgba(0, 35, 102, 0.15);
+            border-right: 4px solid var(--bright-blue);
+            padding: 25px; margin: 30px 0;
+            border-radius: 0 15px 15px 0;
+        }
+
+        .content-section p { margin-bottom: 25px; color: #8fa3ad; }
+        .content-section b { color: #fff; border-bottom: 1px solid var(--ia-blue); }
+
+        .stats-grid {
+            display: flex; justify-content: space-around;
+            margin-top: 40px; padding-top: 30px; border-top: 1px solid #1a2a44;
+        }
+
+        .stat-item { text-align: center; }
+        .stat-item h3 { margin: 0; font-size: 1.5rem; color: var(--bright-blue); }
+        .stat-item p { margin: 5px 0 0; font-size: 0.8rem; color: #5c7899; font-weight: bold; }
+
+        .back-btn {
+            display: block; width: fit-content; margin: 40px auto 0;
+            padding: 12px 35px; background: var(--ia-blue); color: #fff;
+            border-radius: 12px; text-decoration: none; font-weight: 900;
+            transition: 0.3s; border: 1px solid var(--bright-blue);
+        }
+        .back-btn:hover { 
+            background: #0047ab; 
+            box-shadow: 0 0 20px rgba(0, 71, 171, 0.5);
+            transform: translateY(-3px); 
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="about-container">
+    <header>
+        <h1>نُـبـذة عـن الـقـسـم</h1>
+        <div class="divider"></div>
+        <p style="color: #5c7899; font-weight: bold; letter-spacing: 2px;">INTERNAL AFFAIRS DEPARTMENT</p>
+    </header>
+
+    <div class="content-section">
+        <p>
+            يُعد <b>قسم الشؤون الداخلية</b> أحد الأعمدة الرقابية الأساسية في المنظومة العسكرية والأمنية، ويعمل تحت مبدأ <b>الانضباط، الحزم، والولاء للأنظمة</b>. يختص القسم بمتابعة أداء الأفراد والقيادات، ومراقبة مدى الالتزام بالأوامر والتعليمات العسكرية، وضمان تطبيق الأنظمة بعدالة وصرامة دون محاباة أو تجاوز.
+        </p>
+
+        <div class="highlight-card">
+            يتولى القسم مهام التحقيق في المخالفات الإدارية والعسكرية، ومحاسبة كل من يخل بالواجبات الوظيفية أو يسيء استخدام الصلاحيات، بما يحقق <b>العدالة العسكرية</b> ويحافظ على هيبة الجهات الأمنية واستقرار المنظومة.
+        </div>
+
+        <p>
+            ويُسهم القسم بشكل مباشر في رفع كفاءة الأداء والانضباط العام، ليكون الصمام الأول للأمان والنزاهة داخل النظام العسكري، وضمان سير العمل وفق أعلى المعايير المهنية والقانونية.
+        </p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-item">
+            <h3>انضباط</h3>
+            <p>DISCIPLINE</p>
+        </div>
+        <div class="stat-item">
+            <h3>حزم</h3>
+            <p>DECISIVENESS</p>
+        </div>
+        <div class="stat-item">
+            <h3>عدالة</h3>
+            <p>JUSTICE</p>
+        </div>
+    </div>
+
+    <a href="dashboard.html" class="back-btn">العودة للرئيسية</a>
+</div>
+
+</body>
+</html>

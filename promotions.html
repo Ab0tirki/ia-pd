@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الترقيات والمتطلبات | قسم الشؤون الداخلية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --ia-blue: #002366;
+            --bright-blue: #00d4ff;
+            --bg-dark: #050a14;
+            --card-bg: rgba(13, 23, 41, 0.9);
+            --border: rgba(0, 212, 255, 0.1);
+            --gold: #d4af37;
+            --silver: #c0c0c0;
+        }
+
+        body {
+            margin: 0; padding: 40px 20px; 
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle, #101a2d 1.5px, transparent 1.5px);
+            background-size: 35px 35px;
+            font-family: 'Cairo', sans-serif; color: #fff;
+        }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 50px; }
+        header img { width: 80px; margin-bottom: 15px; }
+        header h1 { 
+            font-weight: 900; font-size: 2.2rem; margin: 0; 
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+        }
+        header p { color: var(--bright-blue); margin-top: 10px; font-weight: bold; opacity: 0.8; }
+
+        .announcement-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            line-height: 2.2;
+            position: relative;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .announcement-box h2 { 
+            color: var(--bright-blue); 
+            font-size: 1.3rem; 
+            margin-top: 0; 
+            border-bottom: 2px solid var(--ia-blue); 
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .grid-requirements {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .req-card {
+            background: rgba(10, 20, 35, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 30px;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .req-card:hover { 
+            transform: translateY(-10px); 
+            background: rgba(16, 32, 58, 0.95);
+        }
+
+        .req-card h3 { 
+            margin-top: 0; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .official { 
+            border-top: 5px solid var(--gold); 
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.1);
+        }
+        .official h3 { color: var(--gold); }
+        .official:hover { border-color: var(--gold); box-shadow: 0 0 30px rgba(212, 175, 55, 0.2); }
+
+        .probation { 
+            border-top: 5px solid var(--bright-blue);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.1);
+        }
+        .probation h3 { color: var(--bright-blue); }
+        .probation:hover { border-color: var(--bright-blue); box-shadow: 0 0 30px rgba(0, 212, 255, 0.2); }
+
+        .req-list { list-style: none; padding: 0; margin: 20px 0; }
+        .req-list li { 
+            padding: 12px 0; 
+            border-bottom: 1px solid rgba(255,255,255,0.05); 
+            display: flex; 
+            align-items: center; 
+            gap: 12px;
+            font-size: 0.95rem;
+            color: #e0e0e0;
+        }
+        .req-list li::before { 
+            content: "✦"; 
+            color: inherit; 
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .closing {
+            text-align: center; margin-top: 60px;
+            font-size: 1.8rem; font-weight: 900; opacity: 0.9;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(255,255,255,0.2);
+        }
+
+        .back-btn {
+            display: block; width: fit-content; margin: 40px auto;
+            padding: 12px 45px; background: var(--ia-blue); color: #fff;
+            border: 1px solid var(--bright-blue); border-radius: 50px;
+            text-decoration: none; font-weight: 900; transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 35, 102, 0.4);
+        }
+        .back-btn:hover { 
+            background: #0047ab; 
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--bright-blue);
+        }
+
+        .highlight-text { color: #ff4d4d; font-weight: bold; background: rgba(255,77,77,0.1); padding: 2px 8px; border-radius: 5px; }
+
+        @media (max-width: 768px) {
+            .grid-requirements { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png" alt="IA Logo">
+        <p>﷽</p>
+        <h1>نـظـام الـتـرقـيـات والاعـضـاء الـتـجـريـبـيـيـن</h1>
+        <p>INTERNAL AFFAIRS PROMOTION SYSTEM</p>
+    </header>
+
+    <div class="announcement-box">
+        <h2>📢 لائحة أعضاء الشؤون التجريبيين الجدد</h2>
+        <div>• <strong>أولاً:</strong> يـكـون تـعـيـيـن اعـضـاء الـشؤون بـشـكـل اسـتـثـنائـي ولـيـس كـ مـتـطـلـب تـرقـيـة.</div>
+        <div>• <strong>ثـانـيـاً:</strong> فـي حـال تـم تـعـيـيـنـك اسـتـثـنـائـي تـكـون تـحـت الـتـجـربـة حـتـى اثـبـات نـفـسـك ويـجـب ان تـكـون رتـبـتـك سـيـنـيـور اوفيسر فما فوق واثبات جدارتك فـي الـمـهـام الـمـعـطـاه لـك.</div>
+        <div>• <strong>ثـالـثـاً:</strong> فـي حـال كـنـت تـحـت مـراحـل الـتـجـربـة <span class="highlight-text">يـمـنـع عـلـيـك الـمـحـاسـبـات الـعـسـكـريـة</span>، فـقـط تـخـول لـك الـمـهـام الـمـكـتـبـيـه (الديـسـكـور).</div>
+        <div>• <strong>رابـعـاً:</strong> اثـنـاء تـواجـدك فالـمـيـدان كـ عـضـو تـجـريـبـي <span class="highlight-text">يـمـنـع عـلـيـك اسـتـخدام اسـم الـشـؤون</span> او حـتـى الـتـهـديـد كـ عـضـو شـؤون تـجـريـبـي مـهـمـاً كـان الـسـبـب.</div>
+        <div>• <strong>خـامـسـاً:</strong> فـي حـال اجـتـيـاز مـرحـلـة الـتـجـربـة تـخـول لـك صـلاحـيـات اضـافـيـة مـثـل الـمـحـاسـبـات والـخ.</div>
+    </div>
+
+    <div class="grid-requirements">
+        <div class="req-card official">
+            <h3>⭐ عضو رسمي</h3>
+            <ul class="req-list">
+                <li>اكمال 10 ساعات شؤون اسبوعية</li>
+                <li>اكمال 7 تيكتات صحيحه كل اسبوع</li>
+                <li>عدم وجود سترايك بأسم الشؤون</li>
+                <li>محاسبتين صحيحه على الاقل كل اسبوع</li>
+                <li>عدم اهمال المسؤولية الخاصه فيك</li>
+                <li>الالتزام بحضور اجتماعات الشؤون</li>
+            </ul>
+        </div>
+
+        <div class="req-card probation">
+            <h3>⏳ عضو تجريبي</h3>
+            <ul class="req-list">
+                <li>اكمال 15 ساعات شؤون اسبوعية</li>
+                <li>اكمال 10 تيكتات صحيحة اسبوعية</li>
+                <li>عدم وجود سترايك بأسم الشؤون</li>
+                <li>عدم اهمال المسؤولية الخاصة فيك</li>
+                <li>الالتزام بحضور اجتماعات الشؤون</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="closing">والله ولـي الـتـوفـيـق</div>
+
+    <a href="dashboard.html" class="back-btn">العودة للوحة التحكم</a>
+</div>
+
+</body>
+</html>

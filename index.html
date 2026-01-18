@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الشؤون الداخلية | LSPD - IA</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        body, html { margin: 0; padding: 0; height: 100%; font-family: 'Cairo', sans-serif; overflow: hidden; background-color: #000; color: #fff; }
+        .container { display: flex; width: 100%; height: 100vh; position: relative; }
+        .section { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: all 0.8s cubic-bezier(0.19, 1, 0.22, 1); cursor: pointer; text-decoration: none; overflow: hidden; border-left: 1px solid rgba(255,255,255,0.1); }
+        .section:hover { flex: 2.5; }
+        .bg-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1); z-index: 1; }
+        .section:hover .bg-image { transform: scale(1.1); }
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; transition: background 0.5s; }
+        .police-section .bg-image { background-image: url('https://i.pinimg.com/1200x/fe/23/a9/fe23a99e1295008f4b8e77813b2cc277.jpg'); filter: grayscale(100%) blur(4px); }
+        .police-section .overlay { background: rgba(0, 0, 0, 0.9); }
+        .admin-section .bg-image { background-image: url('https://i.pinimg.com/1200x/65/e9/6c/65e96c66d7cdcdfe9a61894a6df2c58b.jpg'); }
+        .admin-section .overlay { background: rgba(60, 0, 0, 0.85); }
+        .admin-section:hover .overlay { background: rgba(60, 0, 0, 0.6); border-bottom: 10px solid #ff0000; }
+        .ia-section .bg-image { background-image: url('https://png.pngtree.com/thumb_back/fh260/background/20230405/pngtree-police-archive-desk-with-evidence-and-clues-for-the-detective-investigation-photo-image_51020622.jpg'); }
+        .ia-section .overlay { background: rgba(20, 20, 20, 0.85); }
+        .ia-section:hover .overlay { background: rgba(20, 20, 20, 0.6); border-bottom: 10px solid #ffffff; }
+        .content { position: relative; text-align: center; z-index: 5; transition: all 0.5s; pointer-events: none; }
+        .section:hover .content { transform: scale(1.15); }
+        .logo { width: 170px; margin-bottom: 20px; filter: drop-shadow(0 0 15px rgba(0,0,0,0.8)); transition: 0.6s; }
+        h2 { font-size: 2.1rem; font-weight: 900; color: #fff; margin: 0; text-shadow: 2px 2px 15px rgba(0,0,0,1); }
+        .status-badge { display: inline-block; padding: 6px 18px; background: rgba(0,0,0,0.6); border-radius: 5px; font-size: 0.8rem; color: #cbd5e0; margin-top: 15px; border: 1px solid rgba(255,255,255,0.1); }
+        .footer-bar { position: absolute; bottom: 15px; width: 100%; text-align: center; font-size: 0.75rem; color: rgba(255,255,255,0.2); z-index: 10; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-ui">
+        <div class="section police-section" onclick="maintenanceAlert()">
+            <div class="bg-image"></div>
+            <div class="overlay"></div>
+            <div class="content">
+                <img src="https://i.ibb.co/Jwb203yf/police.png" class="logo" style="opacity: 0.2;">
+                <h2 style="color: #888;">منسوبي جهاز رئاسة الشرطة</h2>
+                <div class="status-badge" style="border-color: #444; color: #888;"><i class="fas fa-tools"></i> القسم تحت الصيانة</div>
+            </div>
+        </div>
+
+        <div class="section admin-section" onclick="openAdminAccess()">
+            <div class="bg-image"></div>
+            <div class="overlay"></div>
+            <div class="content">
+                <img src="https://cdn-icons-png.flaticon.com/128/3093/3093042.png" class="logo">
+                <h2>إدارة الشؤون الداخلية</h2>
+                <div class="status-badge" style="border-color: #ff0000; color: #ff4d4d;">Administration</div>
+            </div>
+        </div>
+
+        <a href="ia_login.html" class="section ia-section">
+            <div class="bg-image"></div>
+            <div class="overlay"></div>
+            <div class="content">
+                <img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png" class="logo">
+                <h2>منسوبي قسم الشؤون الداخلية</h2>
+                <div class="status-badge">Internal Affairs</div>
+            </div>
+        </a>
+    </div>
+
+    <div class="footer-bar">© 2026 جميع الحقوق محفوظة لدى سيرفر ريبر تاون</div>
+
+    <script>
+        function maintenanceAlert() {
+            Swal.fire({
+                icon: 'info', title: 'القسم تحت الصيانة', text: 'بوابة منسوبي جهاز رئاسة الشرطة مغلقة حالياً.',
+                confirmButtonColor: '#333', background: '#0a0a0a', color: '#fff'
+            });
+        }
+
+        async function openAdminAccess() {
+            const { value: password } = await Swal.fire({
+                title: 'نظام الإدارة المركزية',
+                input: 'password',
+                showCancelButton: true,
+                confirmButtonColor: '#8b0000',
+                background: '#0a0a0a',
+                color: '#fff'
+            });
+            if (password === "CJ2030") {
+                window.location.href = "admin.html";
+            } else if (password) {
+                Swal.fire({ icon: 'error', title: 'عذراً', text: 'الرمز غير صحيح.', background: '#0a0a0a', color: '#fff' });
+            }
+        }
+    </script>
+</body>
+</html>

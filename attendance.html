@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الحضور | IA</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        
+        :root { 
+            --ia-blue: #002366; 
+            --bright-blue: #00d4ff; 
+            --bg-dark: #050a14;
+        }
+
+        body {
+            margin: 0; padding: 0; 
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle, #101a2d 1.5px, transparent 1.5px);
+            background-size: 35px 35px;
+            font-family: 'Cairo', sans-serif; color: #fff;
+            display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+        }
+
+        .nav-header { padding: 20px; display: flex; justify-content: flex-start; z-index: 10; }
+        .back-btn {
+            background: rgba(13, 23, 41, 0.8); border: 1px solid var(--bright-blue);
+            color: #fff; padding: 8px 20px; border-radius: 50px; text-decoration: none; 
+            font-size: 13px; font-weight: bold; transition: 0.3s;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+        .back-btn:hover { background: var(--ia-blue); transform: scale(1.05); }
+
+        .main-card {
+            background: rgba(13, 23, 41, 0.9); 
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            border-top: 4px solid var(--bright-blue); 
+            border-radius: 25px;
+            padding: 30px; width: 90%; max-width: 420px; text-align: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6); 
+            margin: auto;
+            position: relative;
+        }
+
+        h1 { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+        .subtitle { color: var(--bright-blue); font-weight: bold; font-size: 11px; margin-bottom: 20px; letter-spacing: 1px; }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-box { 
+            background: rgba(255,255,255,0.03); 
+            padding: 12px; 
+            border-radius: 15px; 
+            border: 1px solid rgba(0, 212, 255, 0.05); 
+        }
+        .stat-box label { display: block; font-size: 11px; color: #888; margin-bottom: 5px; }
+        .stat-box span { font-weight: 900; font-size: 14px; color: var(--bright-blue); }
+
+        .upload-area {
+            border: 2px dashed rgba(0, 212, 255, 0.2); 
+            border-radius: 18px; 
+            padding: 20px;
+            margin-bottom: 20px; 
+            cursor: pointer; 
+            background: rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+        .upload-area:hover { border-color: var(--bright-blue); background: rgba(0, 212, 255, 0.05); }
+        
+        #preview { width: 100%; max-height: 150px; object-fit: contain; border-radius: 10px; display: none; margin-top: 10px; border: 1px solid var(--bright-blue); }
+
+        .btn {
+            width: 100%; padding: 14px; border-radius: 12px; border: none;
+            font-family: 'Cairo'; font-weight: 900; font-size: 15px; cursor: pointer; 
+            margin-bottom: 10px; transition: 0.3s;
+        }
+        .btn-in { background: linear-gradient(45deg, #1b5e20, #2e7d32); color: #fff; }
+        .btn-out { background: linear-gradient(45deg, #b71c1c, var(--ia-blue)); color: #fff; }
+        .btn:disabled { opacity: 0.15; cursor: not-allowed; filter: grayscale(1); }
+
+        .admin-link { color: #444; cursor: pointer; font-size: 11px; text-decoration: none; margin-top: 15px; display: block; }
+
+        #adminSection { 
+            display: none; margin-top: 20px; max-height: 180px; overflow-y: auto; 
+            background: rgba(0,0,0,0.4); border-radius: 15px; font-size: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th { position: sticky; top: 0; background: #0a1428; padding: 10px; color: var(--bright-blue); }
+        td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.02); text-align: center; color: #ccc; }
+        
+        .footer-text { padding: 15px; color: rgba(255,255,255,0.1); font-size: 10px; text-align: center; margin-top: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="nav-header">
+        <a href="welcome.html" class="back-btn">🔙 العودة للوحة التحكم</a>
+    </div>
+
+    <div class="main-card">
+        <h1>INTERNAL AFFAIRS</h1>
+        <div class="subtitle">SECURITY LOGGING UNIT</div>
+
+        <div class="stats-grid">
+            <div class="stat-box"><label>الموظف الحالي</label><span id="nameDisplay">--</span></div>
+            <div class="stat-box"><label>إجمالي الخدمة</label><span id="hoursDisplay">جاري التحميل..</span></div>
+        </div>
+
+        <div class="upload-area" onclick="document.getElementById('imgFile').click()">
+            <div id="placeholder">
+                <div style="font-size: 30px; margin-bottom: 5px;">📸</div>
+                <span style="font-size:12px; font-weight: bold;">ارفاق إثبات الصورة (F12)</span>
+            </div>
+            <input type="file" id="imgFile" accept="image/*" style="display:none" onchange="processFile(this)">
+            <img id="preview">
+        </div>
+
+        <button id="inBtn" class="btn btn-in" onclick="handleLog('in')">تسجيل دخول الخدمة</button>
+        <button id="outBtn" class="btn btn-out" onclick="handleLog('out')" disabled>إنهاء الجلسة الميدانية</button>
+
+        <span class="admin-link" onclick="checkAdmin()">⚙️ نظام مراقبة الساعات (للإدارة)</span>
+
+        <div id="adminSection">
+            <table>
+                <thead><tr><th>الموظف</th><th>الساعات</th></tr></thead>
+                <tbody id="adminTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="footer-text">نظام الشؤون الداخلية &copy; 2026 - REAPER TOWN</footer>
+
+<script type="module">
+    // استيراد Firebase من ملفك الرئيسي
+    import { db, ref, set, get, child, onValue } from './app.js';
+
+    const WEBHOOK = "https://discord.com/api/webhooks/1457395875516121169/rjpPs-CpZ6XdgnF4hJ8m4W0xsojI9JPBRZ0rDFeQ1OipIXiIeWVDKSHTlNLnR2Ls71rz";
+    
+    let user = JSON.parse(localStorage.getItem('ia_user'));
+    let start = localStorage.getItem('ia_startTime');
+    let imgBlob = null;
+
+    // دالة تهيئة البيانات عند فتح الصفحة
+    async function init() {
+        if (!user) { window.location.href = "index.html"; return; }
+        
+        document.getElementById('nameDisplay').innerText = user.name;
+
+        // جلب إجمالي الساعات الحقيقي من Firebase لضمان الدقة
+        const userSnap = await get(ref(db, `users/${user.id}`));
+        if (userSnap.exists()) {
+            const data = userSnap.val();
+            document.getElementById('hoursDisplay').innerText = format(data.totalWork || 0);
+        }
+
+        if (start) {
+            document.getElementById('inBtn').disabled = true;
+            document.getElementById('outBtn').disabled = false;
+            
+            // إضافة عداد حي يظهر كم قضى الموظف الآن
+            setInterval(() => {
+                const liveDiff = new Date().getTime() - start;
+                document.getElementById('hoursDisplay').innerText = "في الخدمة: " + format(liveDiff);
+            }, 60000);
+        }
+    }
+
+    // معالجة الصورة
+    window.processFile = (input) => {
+        if (!input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 800; canvas.height = img.height * (800 / img.width);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob((b) => {
+                    imgBlob = b;
+                    document.getElementById('preview').src = URL.createObjectURL(b);
+                    document.getElementById('preview').style.display = 'block';
+                    document.getElementById('placeholder').style.display = 'none';
+                }, 'image/jpeg', 0.7);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+    };
+
+    // تسجيل الدخول والخروج (الحساب الفعلي)
+    window.handleLog = async (type) => {
+        if (!imgBlob) return Swal.fire({title: 'تنبيه', text: 'يرجى إرفاق صورة الإثبات أولاً', icon: 'warning', background: '#0a1428', color: '#fff'});
+        
+        Swal.fire({ 
+            title: 'جاري تسجيل البيانات...', 
+            background: '#0a1428', color: '#fff', 
+            allowOutsideClick: false, 
+            didOpen: () => Swal.showLoading() 
+        });
+
+        const now = new Date().getTime();
+        let title = type === 'in' ? "🟢 تسجيل دخول - شؤون داخلية" : "🔴 تسجيل خروج - شؤون داخلية";
+        let desc = "";
+
+        if (type === 'in') {
+            start = now;
+            localStorage.setItem('ia_startTime', start);
+            desc = "بدأ الموظف مهامه الميدانية الآن.";
+        } else {
+            const diff = now - start; // حساب وقت الجلسة الحالية بالملي ثانية
+            
+            // جلب الإجمالي القديم من Firebase
+            const snapshot = await get(ref(db, `users/${user.id}`));
+            let oldTotal = 0;
+            if(snapshot.exists()) oldTotal = snapshot.val().totalWork || 0;
+            
+            const newTotal = oldTotal + diff;
+
+            // تحديث Firebase
+            await set(ref(db, `users/${user.id}/totalWork`), newTotal);
+            
+            desc = `مدة الجلسة الحالية: ${format(diff)}\nإجمالي الساعات التراكمي: ${format(newTotal)}`;
+            localStorage.removeItem('ia_startTime');
+        }
+
+        // إرسال لـ Discord
+        const fd = new FormData();
+        const msg = { 
+            embeds: [{ 
+                title: title, 
+                color: type === 'in' ? 3066993 : 15158332, 
+                fields: [
+                    { name: "👤 الموظف", value: `**${user.name}**`, inline: true }, 
+                    { name: "📝 تقرير الحالة", value: desc }
+                ], 
+                image: { url: "attachment://img.jpg" }, 
+                timestamp: new Date() 
+            }] 
+        };
+        fd.append('payload_json', JSON.stringify(msg));
+        fd.append('file', imgBlob, 'img.jpg');
+
+        try {
+            await fetch(WEBHOOK, { method: 'POST', body: fd });
+            Swal.fire({ 
+                icon: 'success', title: 'تم تسجيل الحالة', 
+                background: '#0a1428', color: '#fff', timer: 1500, showConfirmButton: false 
+            }).then(() => location.reload());
+        } catch (e) { 
+            Swal.fire({title: 'خطأ في الشبكة', icon: 'error'}); 
+        }
+    };
+
+    // نظام المراقبة للإدارة
+    window.checkAdmin = () => {
+        Swal.fire({ 
+            title: 'التحقق الإداري', input: 'password', 
+            background: '#0a1428', color: '#fff', confirmButtonColor: '#00d4ff'
+        }).then(async (r) => {
+            if(r.value === "SAM2030") {
+                document.getElementById('adminSection').style.display = 'block';
+                const tb = document.getElementById('adminTable');
+                
+                // جلب كل الموظفين من Firebase لعرض ساعاتهم
+                const snap = await get(ref(db, 'users'));
+                if(snap.exists()){
+                    const allUsers = snap.val();
+                    tb.innerHTML = Object.values(allUsers).map(u => `
+                        <tr><td>${u.name}</td><td>${format(u.totalWork || 0)}</td></tr>
+                    `).join('');
+                }
+            }
+        });
+    };
+
+    function format(ms) {
+        let h = Math.floor(ms / 3600000);
+        let m = Math.floor((ms % 3600000) / 60000);
+        return `${h} ساعة و ${m} دقيقة`;
+    }
+
+    init();
+</script>
+</body>
+</html>

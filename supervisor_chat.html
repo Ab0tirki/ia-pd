@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>الشؤون الداخلية | شات المشرفين</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        
+        :root { 
+            --ia-blue: #002366; --bright-blue: #00d4ff; --bg-dark: #050a14; 
+            --card-bg: rgba(13, 23, 41, 0.9); --danger: #ff4d4d; --success: #00ffcc; --gold: #c5a059;
+        }
+
+        /* جعل نافذة الرمز السري فوق كل شيء */
+        .swal2-container { z-index: 100000 !important; }
+
+        body { 
+            margin: 0; background: var(--bg-dark); font-family: 'Cairo'; color: white; 
+            height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+        }
+
+        /* طبقة الحماية (الشاشة السوداء بالشعار) */
+        #privacy-gate {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #050a14 url('https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png') no-repeat center;
+            background-size: 250px;
+            z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .dashboard-header {
+            width: 100%; background: rgba(8, 15, 26, 0.95); border-bottom: 2px solid var(--gold);
+            padding: 15px 40px; display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(10px); box-sizing: border-box; z-index: 1000;
+        }
+
+        .chat-container {
+            width: 92%; max-width: 1000px; flex: 1; margin: 15px 0;
+            display: flex; flex-direction: column; background: var(--card-bg);
+            border: 1px solid #1a2a44; border-radius: 25px; overflow: hidden;
+        }
+
+        #chat-messages {
+            flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+        }
+
+        .msg-box {
+            max-width: 75%; padding: 12px; border-radius: 15px;
+            background: rgba(197, 160, 89, 0.1); border: 1px solid rgba(197, 160, 89, 0.3);
+            position: relative; animation: slideIn 0.2s ease;
+        }
+        
+        .my-msg { align-self: flex-start; border-right: 4px solid var(--gold); }
+
+        .sender-tag { font-size: 0.7rem; font-weight: 900; color: var(--gold); margin-bottom: 4px; }
+        
+        .chat-input-area {
+            background: #080f1a; padding: 15px; border-top: 1px solid #1a2a44;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .input-row { display: flex; gap: 10px; }
+        input { background: #050a14; border: 1px solid #1a2a44; color: white; padding: 10px; border-radius: 10px; font-family: 'Cairo'; outline: none; }
+        input:focus { border-color: var(--gold); }
+        input:disabled { background: rgba(255, 255, 255, 0.05); color: var(--gold); cursor: not-allowed; }
+
+        .send-btn { 
+            background: var(--gold); color: black; border: none; 
+            padding: 0 25px; border-radius: 10px; cursor: pointer; font-weight: 900; font-family: 'Cairo';
+        }
+        
+        .msg-time { font-size: 0.55rem; color: #5c7899; margin-top: 5px; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="privacy-gate">
+        <div style="margin-top: 300px; text-align: center;">
+            <div style="font-weight:900; font-size:1.4rem; color:var(--gold); letter-spacing: 2px;">SECURE CHANNEL</div>
+            <p style="opacity:0.5; font-size: 0.9rem;">يرجى إدخال رمز التحقق للمتابعة</p>
+        </div>
+    </div>
+
+    <header class="dashboard-header">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png" style="width:50px;">
+            <div>
+                <div style="font-weight:900; color:white; font-size:1.1rem;">SUPERVISORS CHAT</div>
+                <div style="color:var(--gold); font-size:0.7rem; font-weight:bold;">دردشة المشرفين</div>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button onclick="clearSupervisorChat()" style="background:rgba(255, 77, 77, 0.1); border:1px solid var(--danger); color:var(--danger); padding:8px 15px; border-radius:10px; cursor:pointer; font-family:inherit; font-size:0.8rem;">مسح الشات</button>
+            <button onclick="history.back()" style="background:none; border:1px solid #1a2a44; color:white; padding:8px 20px; border-radius:10px; cursor:pointer; font-family:inherit;">خروج</button>
+        </div>
+    </header>
+
+    <div class="chat-container">
+        <div id="chat-messages"></div>
+        <div class="chat-input-area">
+            <div class="input-row">
+                <input type="text" id="chat_name" disabled style="max-width: 150px;">
+                <input type="text" id="chat_serial" disabled style="max-width: 120px;">
+                <input type="text" id="chat_attach" placeholder="رابط مستند أو صورة 🔗" style="flex: 2;">
+            </div>
+            <div class="input-row">
+                <input type="text" id="chat_msg" placeholder="اكتب رسالة..." style="flex: 1;" onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db, ref, set, onValue, push, serverTimestamp, remove } from './app.js';
+
+        const userData = JSON.parse(localStorage.getItem('ia_user')) || {};
+        const myID = userData.id;
+
+        window.onload = async () => {
+            if (!myID) { window.location.href = 'index.html'; return; }
+            
+            // طلب الرمز السري مع خلفية معتمة بالكامل
+            const { value: accessCode } = await Swal.fire({
+                title: 'محادثة مشفرة',
+                text: 'أدخل الرمز السري للدخول',
+                input: 'password',
+                inputPlaceholder: 'PASSWORD',
+                background: '#080f1a',
+                color: '#fff',
+                confirmButtonColor: '#c5a059',
+                confirmButtonText: 'تأكيد الهوية',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                backdrop: `rgba(0,0,0,0.98)` // تعتيم أسود شبه كامل خلف النافذة
+            });
+
+            if (accessCode === 'SU6594') {
+                document.getElementById('privacy-gate').style.display = 'none';
+                document.getElementById('chat_name').value = userData.name;
+                document.getElementById('chat_serial').value = myID;
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'فشل التحقق',
+                    text: 'الرمز غير صحيح، سيتم إخراجك فوراً',
+                    background: '#080f1a',
+                    color: '#fff',
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => history.back());
+            }
+        };
+
+        window.sendMessage = async () => {
+            const msg = document.getElementById('chat_msg').value;
+            const attach = document.getElementById('chat_attach').value;
+            if(!msg && !attach) return;
+
+            await set(push(ref(db, 'ia/supervisor_chat')), {
+                name: userData.name, serial: myID, message: msg, attachment: attach,
+                timestamp: serverTimestamp(),
+                timeString: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+            });
+            document.getElementById('chat_msg').value = "";
+            document.getElementById('chat_attach').value = "";
+        };
+
+        onValue(ref(db, 'ia/supervisor_chat'), (snap) => {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = "";
+            snap.forEach(child => {
+                const data = child.val();
+                const isMine = data.serial === myID;
+                const div = document.createElement('div');
+                div.className = `msg-box ${isMine ? 'my-msg' : ''}`;
+                div.innerHTML = `
+                    <div class="sender-tag"><i class="fas fa-crown"></i> ${data.name} [${data.serial}]</div>
+                    <div>${data.message}</div>
+                    ${data.attachment ? `<a href="${data.attachment}" target="_blank" style="color:var(--gold); font-size:0.8rem; display:block; margin-top:5px;">فتح الملف 🔗</a>` : ''}
+                    <div class="msg-time">${data.timeString || ''}</div>
+                `;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        });
+
+        window.clearSupervisorChat = () => {
+            Swal.fire({
+                title: 'تأكيد المسح؟',
+                text: "سيتم حذف سجل المحادثة بالكامل!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff4d4d',
+                background: '#080f1a', color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) remove(ref(db, 'ia/supervisor_chat'));
+            });
+        };
+    </script>
+</body>
+</html>

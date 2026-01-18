@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المسؤوليات | الشؤون الداخلية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --ia-blue: #002366;
+            --bright-blue: #00d4ff;
+            --dev-gold: #ffcc00; /* لون ذهبي للمطور */
+            --card-bg: rgba(8, 15, 26, 0.98);
+            --text-gray: #8fa3ad;
+        }
+
+        body {
+            margin: 0; padding: 40px 20px; background-color: #050a14;
+            background-image: radial-gradient(circle, #101a2d 1.5px, transparent 1.5px);
+            background-size: 35px 35px;
+            font-family: 'Cairo', sans-serif; color: #fff;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 50px; }
+        header h1 { font-weight: 900; font-size: 2.5rem; margin: 0; letter-spacing: 2px; text-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+        header p { color: var(--bright-blue); font-size: 1rem; margin-top: 10px; font-weight: bold; opacity: 0.8; }
+
+        .responsibilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            border-color: var(--bright-blue);
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        /* تمييز بطاقة المطور DEV */
+        .card-dev {
+            border: 1px solid rgba(255, 204, 0, 0.3);
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.1);
+            background: linear-gradient(145deg, rgba(8, 15, 26, 0.98), rgba(15, 25, 40, 0.98));
+        }
+
+        .card-dev:hover {
+            border-color: var(--dev-gold);
+            box-shadow: 0 0 30px rgba(255, 204, 0, 0.2);
+        }
+
+        .card-dev::after {
+            background: linear-gradient(to left, var(--dev-gold), transparent) !important;
+        }
+
+        .card::after {
+            content: ""; position: absolute; top: 0; right: 0; width: 100%; height: 3px;
+            background: linear-gradient(to left, var(--ia-blue), transparent);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 15px;
+        }
+
+        .role-icon {
+            width: 45px; height: 45px;
+            background: #02050a; color: #fff;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: 900;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .card-title { font-weight: 900; font-size: 1.2rem; color: #fff; letter-spacing: 1px; }
+
+        .responsibilities-list {
+            list-style: none; padding: 0; margin: 0;
+        }
+
+        .responsibilities-list li {
+            position: relative;
+            padding-right: 22px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--text-gray);
+        }
+
+        .responsibilities-list li::before {
+            content: "◆";
+            position: absolute;
+            right: 0;
+            color: var(--bright-blue);
+            font-size: 0.8rem;
+            top: 2px;
+        }
+
+        /* تمييز نقطة القائمة للمطور باللون الذهبي */
+        .card-dev .responsibilities-list li::before {
+            color: var(--dev-gold);
+        }
+
+        .back-btn {
+            display: block; width: fit-content; margin: 50px auto;
+            padding: 12px 40px; background: var(--ia-blue); color: #fff;
+            border: 1px solid var(--bright-blue); border-radius: 50px;
+            text-decoration: none; font-weight: 900; transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 35, 102, 0.4);
+        }
+
+        .back-btn:hover { 
+            background: #0047ab; 
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--bright-blue);
+        }
+
+        /* ألوان الأيقونات */
+        .card-dev .role-icon { border-color: var(--dev-gold); color: var(--dev-gold); text-shadow: 0 0 10px var(--dev-gold); }
+        .card-hr .role-icon { border-color: #00a2ff; color: #00a2ff; }
+        .card-impound .role-icon { border-color: #ffae00; color: #ffae00; }
+        .card-vacation .role-icon { border-color: #00ffcc; color: #00ffcc; }
+        .card-mdt .role-icon { border-color: #5865F2; color: #5865F2; }
+        .card-strike .role-icon { border-color: #ff4444; color: #ff4444; }
+        .card-dispatch .role-icon { border-color: #8e44ad; color: #8e44ad; }
+        .card-logs .role-icon { border-color: #2ecc71; color: #2ecc71; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png" style="width: 100px; margin-bottom: 20px;">
+        <h1>الــمــســؤولــيــات</h1>
+        <p>INTERNAL AFFAIRS - DIVISION ROLES</p>
+    </header>
+
+    <div class="responsibilities-grid">
+        
+        <div class="card card-dev">
+            <div class="card-header">
+                <div class="role-icon">DEV</div>
+                <div class="card-title">Responsibility DEV</div>
+            </div>
+            <ul class="responsibilities-list">
+                <li>المسؤول الأول عن بناء وتطوير وبرمجة أنظمة الشؤون الداخلية.</li>
+                <li>تحديث قواعد البيانات وضمان استقرار الموقع التقني.</li>
+                <li>ابتكار أدوات ذكية لتسهيل عمل بقية المسؤولين في القسم.</li>
+                <li>الإشراف التقني على تكامل الأنظمة.</li>
+            </ul>
+        </div>
+
+        <div class="card card-hr">
+            <div class="card-header">
+                <div class="role-icon">HR</div>
+                <div class="card-title">Responsible HR</div>
+            </div>
+            <ul class="responsibilities-list">
+                <li>مسؤول عن كامل الجدول وترتيبه وتنظيمه.</li>
+                <li>وضع أي شخص يسجل بروم الـ HR بالجدول.</li>
+                <li>مسؤول عن الترقيات وإعطاء الكود الخاص بكل عسكري.</li>
+                <li>مراجعة الترقيات ومحاسبة التجاوزات.</li>
+            </ul>
+        </div>
+
+        <div class="card card-impound">
+            <div class="card-header">
+                <div class="role-icon">IMP</div>
+                <div class="card-title">Responsible Impound</div>
+            </div>
+            <ul class="responsibilities-list">
+                <li>مسؤولية روم impound والرقابة عليه.</li>
+                <li>تسليم الوحدات نقاطهم المستحقة للمصادرات.</li>
+                <li>تنظيم الروم ومراقبة أخطاء العساكر الميدانية.</li>
+            </ul>
+        </div>
+
+        <div class="card card-vacation">
+            <div class="card-header">
+                <div class="role-icon">VAC</div>
+                <div class="card-title">Responsible Vacations</div>
+            </div>
+            <ul class="responsibilities-list">
+                <li>قبول أو رفض الإجازات المقدمة رسمياً.</li>
+                <li>قطع جميع الإجازات المنتهية تلقائياً.</li>
+                <li>إدارة رتب الإجازة عبر نظام الأوامر.</li>
+                <li>متابعة المخالفين لنظام الإجازات الميداني.</li>
+            </ul>
+        </div>
+
+        <div class="card card-mdt">
+            <div class="card-header">
+                <div class="role-icon">MDT</div>
+                <div class="card-title">Responsible MDT</div>
+            </div>
+            <ul class="responsibilities-list">
+                <li>تسليم نقاط السرقات والتقارير في السجل.</li>
+                <li>المسؤولية الكاملة عن صحة بيانات النماذج.</li>
+                <li>منع التلاعب أو تكرار التقارير المسجلة.</li>
+                <li>محاسبة العساكر المخالفين لقوانين النظام.</li>
+            </ul>
+        </div>
+
+        <div class="card card-strike">
+            <div class="card-header">
+                <div class="role-icon">STR</div>
+                <div class="card-title">Responsible Strike</div>
+            </div>
+            <ul class="responsibilities-list">
+                <li>محاسبة الأشخاص الصادر بحقهم إنذارات.</li>
+                <li>إدراج العقوبات رسمياً في نظام الأوامر.</li>
+                <li>صياغة الأوامر الإدارية الخاصة بالعقوبات.</li>
+            </ul>
+        </div>
+
+        <div class="card card-dispatch">
+            <div class="card-header">
+                <div class="role-icon">DIS</div>
+                <div class="card-title">Responsible Dispatch</div>
+            </div>
+            <ul class="responsibilities-list">
+                <li>تسليم الوحدات ساعاتهم في الروم المخصص.</li>
+                <li>التدقيق في صحة تقارير الساعات الميدانية.</li>
+                <li>منع التلاعب بالوقت المكتسب عشوائياً.</li>
+                <li>محاسبة المسؤول عن أي خلل في التقارير.</li>
+            </ul>
+        </div>
+
+        <div class="card card-logs">
+            <div class="card-header">
+                <div class="role-icon">LOG</div>
+                <div class="card-title">Responsible Logs</div>
+            </div>
+            <ul class="responsibilities-list">
+                <li>مراجعة لوقات السجن والتفتيش والحجز بدقة.</li>
+                <li>مراجعة سجلات المانجمنت للتحقق من النزاهة.</li>
+                <li>البحث المستمر عن ثغرات أو مخالفات إدارية.</li>
+                <li>إحالة المخالفات الجسيمة لمشرفي القسم.</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <a href="dashboard.html" class="back-btn">العودة للوحة التحكم</a>
+</div>
+
+</body>
+</html>

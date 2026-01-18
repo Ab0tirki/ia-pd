@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نظام الشؤون الداخلية | لوحة العمليات الرئيسية</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --ia-blue: #002366; 
+            --bright-blue: #00d4ff; 
+            --gold: #c5a059;
+            --danger: #ff4d4d;
+            --bg-dark: #050a14;
+            --card-bg: rgba(13, 23, 41, 0.9);
+        }
+
+        body {
+            margin: 0; padding: 0; background-color: var(--bg-dark);
+            background-image: radial-gradient(circle, #101a2d 1.5px, transparent 1.5px);
+            background-size: 35px 35px;
+            font-family: 'Cairo', sans-serif; color: #fff;
+            height: 100vh; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+        }
+
+        .main-background-logo {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px; opacity: 0.05; pointer-events: none; z-index: 0;
+            filter: brightness(0.8);
+        }
+
+        .header-capsule {
+            margin-top: 25px; width: 92%; max-width: 1200px; height: 70px;
+            background: rgba(8, 15, 26, 0.98); border: 1px solid #1a2a44;
+            border-radius: 50px; display: grid; 
+            grid-template-columns: 1fr auto 1fr; 
+            align-items: center; padding: 0 25px; backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 100;
+        }
+
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .header-logo-img { width: 60px; height: 60px; object-fit: contain; }
+        .english-tag { 
+            line-height: 1.2; border-right: 1px solid #1a2a44; padding-right: 15px;
+            font-size: 0.7rem; color: #5c7899; font-weight: bold; letter-spacing: 1.5px;
+        }
+
+        .header-center h1 { 
+            margin: 0; font-size: 1.3rem; font-weight: 900; color: #fff; 
+            letter-spacing: 1px; text-shadow: 0 0 10px rgba(0, 71, 171, 0.3);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 15px; justify-content: flex-end; }
+        
+        .back-home-btn {
+            background: rgba(255, 68, 68, 0.1); border: 1px solid rgba(255, 68, 68, 0.2);
+            color: #ff6b6b; text-decoration: none; padding: 8px 12px;
+            border-radius: 50%; font-size: 1rem;
+            transition: 0.3s; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .back-home-btn:hover { background: #ff4444; color: #fff; transform: scale(1.1); }
+
+        .user-tag { 
+            display: flex; align-items: center; gap: 12px; 
+            background: rgba(0, 35, 102, 0.2); padding: 7px 18px; 
+            border-radius: 30px; border: 1px solid var(--ia-blue);
+        }
+
+        .online-dot { width: 8px; height: 8px; background: #00ffcc; border-radius: 50%; box-shadow: 0 0 10px #00ffcc; }
+
+        /* تعديل الحاوية لدعم عدد أكبر من الأزرار */
+        .grid-container {
+            flex: 1; display: flex; flex-direction: column; justify-content: center; 
+            align-items: center; width: 100%; z-index: 10; padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* توزيع الأزرار بشكل 5 أعمدة بدلاً من 3 لاستيعاب الإضافات */
+        .sections-layout {
+            display: grid; grid-template-columns: repeat(5, 190px); gap: 12px;
+        }
+
+        .panel-btn {
+            background: var(--card-bg); border: 1px solid #1a2a44;
+            height: 95px; border-radius: 15px; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-decoration: none; color: #fff;
+            font-weight: 700; font-size: 0.8rem; transition: all 0.4s ease;
+            text-align: center; cursor: pointer; position: relative;
+        }
+
+        .panel-btn:hover { border-color: var(--bright-blue); transform: translateY(-5px); background: rgba(0, 35, 102, 0.3); }
+        .panel-btn i { font-size: 1.2rem; margin-bottom: 5px; color: var(--bright-blue); }
+        .panel-btn small { font-size: 0.55rem; color: #5c7899; margin-top: 3px; }
+        
+        .btn-highlight { border-color: var(--ia-blue); box-shadow: inset 0 0 15px rgba(0, 35, 102, 0.2); }
+        .btn-danger { border-color: var(--danger); }
+        .btn-danger i { color: var(--danger); }
+        
+        .news-floating-bar {
+            margin-bottom: 30px; width: 85%; max-width: 900px; height: 50px;
+            background: rgba(8, 15, 26, 0.95); border: 1px solid #1a2a44;
+            border-radius: 50px; display: flex; align-items: center; 
+            overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.5); z-index: 100;
+            flex-direction: row-reverse;
+        }
+
+        .news-logo-container { 
+            background: var(--ia-blue); width: 60px;
+            height: 100%; display: flex; align-items: center; justify-content: center;
+            z-index: 2; border-right: 1px solid var(--bright-blue);
+        }
+
+        .news-logo-container img { width: 35px; height: 35px; object-fit: contain; }
+        .ticker-wrap { flex: 1; overflow: hidden; white-space: nowrap; direction: ltr; }
+        .ticker-move { 
+            display: inline-block; animation: ticker-anim-left-to-right 25s linear infinite; 
+            color: #8fa3ad; font-size: 0.9rem; padding-left: 100%; direction: rtl;
+        }
+
+        @keyframes ticker-anim-left-to-right { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    </style>
+</head>
+<body>
+
+    <img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png" class="main-background-logo">
+
+    <header class="header-capsule">
+        <div class="header-right">
+            <img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png" class="header-logo-img">
+            <div class="english-tag">INTERNAL AFFAIRS<br>DEPARTMENT</div>
+        </div>
+        <div class="header-center"><h1>نظام الشؤون الداخلية</h1></div>
+        <div class="header-left">
+            <div class="back-home-btn" onclick="logoutSession()" title="تسجيل الخروج الآمن">🚪</div>
+            <div class="user-tag">
+                <span id="user-display" style="color: #eee; font-size: 0.85rem; font-weight: 700;">جاري التحميل..</span>
+                <div class="online-dot"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="grid-container">
+        <div class="sections-layout">
+            <div class="panel-btn" onclick="openPage('about')"><i class="fas fa-info-circle"></i><span>النبذة التعريفية</span><small>رؤية وأهداف القسم</small></div>
+            <div class="panel-btn" onclick="openPage('members')"><i class="fas fa-sitemap"></i><span>الهيكل الإداري</span><small>الرتب وشؤون الموظفين</small></div>
+            <div class="panel-btn" onclick="openPage('responsibilities')"><i class="fas fa-tasks"></i><span>المسؤوليات</span><small>نطاق العمل والصلاحيات</small></div>
+            <div class="panel-btn" onclick="openPage('rules')"><i class="fas fa-gavel"></i><span>قوانين القسم</span><small>اللوائح والأنظمة الداخلية</small></div>
+            <div class="panel-btn" onclick="openPage('promotions')"><i class="fas fa-medal"></i><span>نظام الترقيات</span><small>معايير الاستحقاق المهني</small></div>
+
+            <div class="panel-btn btn-highlight" onclick="openPage('vacations')">
+                <i class="fas fa-calendar-alt"></i>
+                <span>طلب إجازة</span>
+                <small>تقديم طلبات الغياب</small>
+            </div>
+            <div class="panel-btn" onclick="openPage('affairs_chat')">
+                <i class="fas fa-comments"></i>
+                <span>الشات العام</span>
+                <small>التواصل بين الأعضاء</small>
+            </div>
+            <div class="panel-btn btn-danger" onclick="openPage('supervisor_chat')">
+                <i class="fas fa-user-shield"></i>
+                <span style="color: var(--danger);">شات المشرفين</span>
+                <small>منطقة الإشراف الخاصة</small>
+            </div>
+            <div class="panel-btn btn-highlight" onclick="openPage('warnings')">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span style="color: var(--danger);">إصدار محاسبة</span>
+                <small>تسجيل مخالفة عسكرية</small>
+            </div>
+            <div class="panel-btn" onclick="openPage('archives')">
+                <i class="fas fa-file-archive"></i>
+                <span>الأرشيف العام</span>
+                <small>حفظ البيانات والنقاط</small>
+            </div>
+
+            <div class="panel-btn btn-highlight" onclick="openPage('clauses')">
+                <i class="fas fa-balance-scale"></i>
+                <span style="color: var(--bright-blue);">⚖️ لائحة البنود</span>
+                <small>المخالفات والجزاءات</small>
+            </div>
+            <div class="panel-btn" onclick="openPage('hr')" style="border-color: #007bff; background: rgba(0, 123, 255, 0.05);">
+                <i class="fas fa-users-cog"></i>
+                <span style="color: #00d4ff;">👥 قسم الـHR</span>
+                <small>إدارة طلبات الـHR</small>
+            </div>
+            <div class="panel-btn" onclick="openPage('announcements')" style="border-color: var(--gold);">
+                <i class="fas fa-bullhorn"></i>
+                <span style="color: var(--gold);">مركز التعاميم</span>
+                <small>الأوامر والقرارات العليا</small>
+            </div>
+            <div class="panel-btn" onclick="openPage('attendance')" style="border-color: var(--bright-blue); background: rgba(0, 35, 102, 0.1);">
+                <i class="fas fa-clock"></i>
+                <span style="font-weight: 900; color: var(--bright-blue);">نظام الخدمة</span>
+                <small id="shift-status">تسجيل الحضور والانصراف</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="news-floating-bar">
+        <div class="news-logo-container"><img src="https://i.ibb.co/ymMQ99g1/IA-LSPD-LOGO.png"></div>
+        <div class="ticker-wrap">
+            <div class="ticker-move" id="news-text">جاري مزامنة بيانات العمليات من المركز الرئيسي...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db, ref, onValue, set } from './app.js';
+        
+        const user = JSON.parse(localStorage.getItem('ia_user'));
+        
+        if(user) {
+            document.getElementById('user-display').innerText = user.name;
+        } else {
+            window.location.href = "index.html";
+        }
+        
+        onValue(ref(db, 'system/news'), (snap) => {
+            document.getElementById('news-text').innerText = snap.val() || "لا توجد تحديثات جديدة.";
+        });
+
+        window.logoutSession = async () => {
+            if(user && user.id) {
+                await set(ref(db, `users/${user.id}/status`), "offline");
+                localStorage.removeItem('ia_user');
+                window.location.href = "index.html";
+            }
+        };
+
+        window.openPage = (p) => { window.location.href = p + ".html"; };
+    </script>
+</body>
+</html>
